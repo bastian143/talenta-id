@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talenta-ID Mobile | Deteksi Minat Bakat AI</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Base Colors & Styling */
+        :root {
+            --primary: hsl(250, 72%, 58%);
+            --primary-light: hsl(250, 72%, 95%);
+            --primary-hover: hsl(250, 72%, 50%);
+            --accent: hsl(190, 90%, 45%);
+            --accent-light: hsl(190, 90%, 94%);
+            --bg-body: #eef1f6;
+            --bg-card: hsl(0, 0%, 100%);
+            --text-main: hsl(222, 47%, 11%);
+            --text-muted: hsl(215, 16%, 47%);
+            --success: hsl(142, 70%, 45%);
+            --success-light: hsl(142, 70%, 93%);
+            --border-color: hsl(214, 32%, 91%);
+            --shadow-sm: 0 2px 8px rgba(90, 79, 207, 0.04);
+            --shadow-md: 0 8px 24px rgba(90, 79, 207, 0.06);
+            --shadow-lg: 0 16px 36px rgba(90, 79, 207, 0.1);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        /* Simulated Mobile Phone Container */
+        .mobile-container {
+            width: 100%;
+            max-width: 410px; /* Lebar HP standar */
+            height: 840px;
+            background-color: var(--bg-card);
+            border-radius: 40px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15), 0 0 0 12px #1e293b; /* Tebal frame HP */
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #000;
+        }
+
+        /* Camera Punch Hole at the top */
+        .mobile-notch {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 25px;
+            background: #1e293b;
+            border-radius: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mobile-notch::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #0f172a;
+            border-radius: 50%;
+            position: absolute;
+            right: 15px;
+        }
+
+        /* Inner Scrollable Body */
+        .mobile-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 50px 20px 30px 20px; /* Padding atas disesuaikan dengan notch */
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+        }
+
+        /* Scrollbar styling for a cleaner look */
+        .mobile-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .mobile-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+
+        /* Header styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .reset-btn {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Progress Steps */
+        .progress-bar-container {
+            background: var(--bg-body);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .step-number {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .step-indicator.active {
+            color: var(--primary);
+        }
+
+        .step-indicator.active .step-number {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .step-indicator.completed {
+            color: var(--success);
+        }
+
+        .step-indicator.completed .step-number {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .step-line {
+            flex-grow: 1;
+            height: 2px;
+            background: var(--border-color);
+            margin: 0 8px;
+        }
+
+        .step-line.active {
+            background: var(--primary);
+        }
+
+        /* Screen transitions */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out both;
+            flex-grow: 1;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Landing Screen */
+        .welcome-screen-layout {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .hero-text {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .hero-text h1 {
+            font-size: 26px;
+            line-height: 1.25;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .hero-text h1 span {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .hero-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .ai-sphere {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(90,79,207,0.15) 0%, rgba(14,165,233,0.05) 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .ai-sphere-core {
+            font-size: 60px;
+            animation: float 5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .feature-item {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-item i {
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .feature-item h4 {
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .feature-item p {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .btn-large {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(90, 79, 207, 0.3);
+            text-decoration: none;
+            width: 100%;
+        }
+
+        /* Form Inputs */
+        .section-header {
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            font-weight: 700;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .input-text-field {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .input-text-field:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        /* Custom range sliders for grades */
+        .slider-wrapper {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-wrapper i {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .slider-info {
+            flex-grow: 1;
+        }
+
+        .slider-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .slider-grade-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .slider-bar {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--border-color);
+            outline: none;
+            border-radius: 4px;
+        }
+
+        .slider-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0,0,0,0.15);
+        }
+
+        .slider-number {
+            font-size: 16px;
+            font-weight: 800;
+            width: 30px;
+            text-align: right;
+        }
+
+        .grades-scroll-area {
+            overflow-y: auto;
+            max-height: 450px;
+            padding-right: 4px;
+        }
+
+        .screen-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        /* RIASEC Survey Questions */
+        .survey-scroll-area {
+            overflow-y: auto;
+            max-height: 520px;
+            padding-right: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .survey-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .survey-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .survey-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .survey-card-header h4 {
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .rating-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .rating-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Loading */
+        .loading-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            margin: auto 0;
+        }
+
+        .loader-brain {
+            font-size: 50px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .loader-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(90,79,207,0.3) 0%, rgba(90,79,207,0) 70%);
+            animation: loader-pulse 2s infinite ease-in-out;
+            z-index: -1;
+        }
+
+        .loading-wrapper h2 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .loading-wrapper p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .loading-steps {
+            width: 220px;
+            text-align: left;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .loading-step-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loading-step-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .loading-step-item.completed {
+            color: var(--success);
+        }
+
+        /* Results Screen */
+        .res-scroll-area {
+            overflow-y: auto;
+            max-height: 590px;
+            padding-right: 4px;
+        }
+
+        .student-badge-card {
+            background: var(--primary-light);
+            border: 1px solid rgba(90, 79, 207, 0.1);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .badge-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .badge-details h4 {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-details p {
+            font-size: 10px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .major-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .major-card.primary {
+            border: 2px solid var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .major-card.primary::before {
+            content: "UTAMA";
+            position: absolute;
+            top: 10px;
+            right: -20px;
+            background: var(--primary);
+            color: white;
+            font-size: 7px;
+            font-weight: 800;
+            padding: 2px 20px;
+            transform: rotate(45deg);
+        }
+
+        .major-card-header {
+            margin-bottom: 10px;
+        }
+
+        .card-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .major-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            max-width: 80%;
+        }
+
+        .match-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .major-card.primary .match-pill {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .major-card.secondary .match-pill {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .major-description {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .career-list-title {
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .career-item {
+            list-style: none;
+            font-size: 10.5px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .advice-box {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 10px;
+            line-height: 1.4;
+            margin-top: 10px;
+        }
+
+        .major-card.primary .advice-box {
+            background: var(--primary-light);
+            color: hsl(250, 60%, 35%);
+            border-left: 3px solid var(--primary);
+        }
+
+        .major-card.secondary .advice-box {
+            background: var(--accent-light);
+            color: hsl(190, 80%, 25%);
+            border-left: 3px solid var(--accent);
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-card h3 {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            align-self: flex-start;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 200px;
+            height: 200px;
+        }
+
+        .roadmap-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .roadmap-card h3 {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            padding-left: 15px;
+            border-left: 2px solid var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+        }
+
+        .timeline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            position: absolute;
+            left: -20px;
+            top: 2px;
+            border: 2px solid white;
+        }
+
+        .timeline-year {
+            font-size: 8px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .timeline-title {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .timeline-desc {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .actions-card {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-grow: 1;
+        }
+
+        /* Screen navigation helper */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+            .mobile-container {
+                height: 100vh;
+                max-width: 100%;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
+            .mobile-notch {
+                display: none;
+            }
+            .mobile-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <!-- Notch -->
+        <div class="mobile-notch"></div>
+
+        <!-- Content -->
+        <div class="mobile-content">
+            
+            <!-- Header -->
+            <header>
+                <div class="logo">
+                    <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                    <span>Talenta-ID</span>
+                </div>
+                <button class="reset-btn" onclick="resetSurvey()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            </header>
+
+            <!-- Steps (hidden on landing and results) -->
+            <div class="progress-bar-container" id="nav-tracker" style="display: none;">
+                <div class="step-indicator" id="step-nav-1">
+                    <div class="step-number">1</div>
+                    <span>Rapor</span>
+                </div>
+                <div class="step-line" id="line-nav-1"></div>
+                <div class="step-indicator" id="step-nav-2">
+                    <div class="step-number">2</div>
+                    <span>Minat</span>
+                </div>
+                <div class="step-line" id="line-nav-2"></div>
+                <div class="step-indicator" id="step-nav-3">
+                    <div class="step-number">3</div>
+                    <span>AI</span>
+                </div>
+            </div>
+
+            <!-- --- SCREEN 1: Welcome --- -->
+            <div class="screen active" id="screen-welcome">
+                <div class="welcome-screen-layout">
+                    <div class="hero-text">
+                        <h1>Temukan Jurusan Kuliah <br><span>Berbasis Data & AI</span></h1>
+                        <p>Platform cerdas berbasis standardisasi RIASEC untuk menemukan 2 jurusan terbaik Anda.</p>
+                    </div>
+
+                    <div class="hero-image">
+                        <div class="ai-sphere">
+                            <div class="ai-sphere-core">🧠</div>
+                        </div>
+                    </div>
+
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <div>
+                                <h4>Data Akademik</h4>
+                                <p>Mengintegrasikan 5 mata pelajaran rapot.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <div>
+                                <h4>Holland RIASEC</h4>
+                                <p>Pemetaan psikografis minat minat.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-large" onclick="changeScreen('screen-grades')">
+                        Mulai Analisis Sekarang <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- --- SCREEN 2: Grades --- -->
+            <div class="screen" id="screen-grades">
+                <div class="section-header">
+                    <h2>Profil & Nilai Rapor</h2>
+                    <p>Masukkan identitas dan rata-rata nilai semester terakhir.</p>
+                </div>
+
+                <div class="grades-scroll-area">
+                    <div class="input-group">
+                        <label class="input-label" for="student-name">Nama Lengkap</label>
+                        <input type="text" id="student-name" class="input-text-field" placeholder="Nama lengkap..." required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="school-name">Sekolah Asal</label>
+                        <input type="text" id="school-name" class="input-text-field" placeholder="Asal sekolah..." required>
+                    </div>
+
+                    <h3 style="font-size: 13px; margin: 15px 0 10px; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">Kelompok Bidang Rapor</h3>
+
+                    <!-- Logika -->
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Logika & Matematika</span>
+                            <span class="slider-grade-badge" id="badge-logika">Cukup</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <i class="fa-solid fa-calculator"></i>
+                            <div class="slider-info">
+                                <div class="slider-meta">
+                                    <span>Coding, Aljabar, Geometri</span>
+                                    <span>0-100</span>
+                                </div>
+                                <input type="range" id="grade-logika" min="0" max="100" value="70" class="slider-bar" oninput="updateSliderValue('logika')">
+                            </div>
+                            <div class="slider-number" id="val-logika">70</div>
+                        </div>
+                    </div>
+
+                    <!-- Bahasa -->
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Bahasa & Komunikasi</span>
+                            <span class="slider-grade-badge" id="badge-bahasa">Cukup</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <i class="fa-solid fa-language"></i>
+                            <div class="slider-info">
+                                <div class="slider-meta">
+                                    <span>Indonesian, English, Debat</span>
+                                    <span>0-100</span>
+                                </div>
+                                <input type="range" id="grade-bahasa" min="0" max="100" value="70" class="slider-bar" oninput="updateSliderValue('bahasa')">
+                            </div>
+                            <div class="slider-number" id="val-bahasa">70</div>
+                        </div>
+                    </div>
+
+                    <!-- Sains -->
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Sains & Eksperimen</span>
+                            <span class="slider-grade-badge" id="badge-sains">Cukup</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <i class="fa-solid fa-flask"></i>
+                            <div class="slider-info">
+                                <div class="slider-meta">
+                                    <span>Biologi, Kimia, Riset Fisika</span>
+                                    <span>0-100</span>
+                                </div>
+                                <input type="range" id="grade-sains" min="0" max="100" value="70" class="slider-bar" oninput="updateSliderValue('sains')">
+                            </div>
+                            <div class="slider-number" id="val-sains">70</div>
+                        </div>
+                    </div>
+
+                    <!-- Sosial -->
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Sosial & Ekonomi</span>
+                            <span class="slider-grade-badge" id="badge-sosial">Cukup</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <i class="fa-solid fa-users"></i>
+                            <div class="slider-info">
+                                <div class="slider-meta">
+                                    <span>IPS, Sosiologi, Bisnis, Pajak</span>
+                                    <span>0-100</span>
+                                </div>
+                                <input type="range" id="grade-sosial" min="0" max="100" value="70" class="slider-bar" oninput="updateSliderValue('sosial')">
+                            </div>
+                            <div class="slider-number" id="val-sosial">70</div>
+                        </div>
+                    </div>
+
+                    <!-- Seni -->
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Seni & Kreativitas</span>
+                            <span class="slider-grade-badge" id="badge-seni">Cukup</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <i class="fa-solid fa-palette"></i>
+                            <div class="slider-info">
+                                <div class="slider-meta">
+                                    <span>Desain, Menggambar, Musik</span>
+                                    <span>0-100</span>
+                                </div>
+                                <input type="range" id="grade-seni" min="0" max="100" value="70" class="slider-bar" oninput="updateSliderValue('seni')">
+                            </div>
+                            <div class="slider-number" id="val-seni">70</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="screen-footer">
+                    <button class="btn-secondary" onclick="changeScreen('screen-welcome')"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="btn-primary" onclick="validateGradesAndProceed()">Survei Minat <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- --- SCREEN 3: Survey --- -->
+            <div class="screen" id="screen-survey">
+                <div class="section-header">
+                    <h2>Kuesioner Minat</h2>
+                    <p>Bagaimana tanggapan Anda mengenai aktivitas berikut?</p>
+                </div>
+
+                <div class="survey-scroll-area">
+                    <!-- Q1 -->
+                    <div class="survey-card" id="q-card-R">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-wrench"></i></div>
+                            <h4>Merakit komponen elektronik, membongkar mesin, memperbaiki perangkat keras.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('R', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('R', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('R', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="survey-card" id="q-card-I">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                            <h4>Melakukan pemrograman coding, memecahkan teka-teki logika, menganalisis data.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('I', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('I', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('I', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="survey-card" id="q-card-A">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-paintbrush"></i></div>
+                            <h4>Mendesain ilustrasi grafis, membuat layout website, menulis cerita kreatif.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('A', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('A', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('A', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="survey-card" id="q-card-S">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-handshake-angle"></i></div>
+                            <h4>Membantu teman memecahkan masalah pribadi, mengajar materi pelajaran.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('S', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('S', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('S', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="survey-card" id="q-card-E">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-briefcase"></i></div>
+                            <h4>Menawarkan barang dagangan, memimpin kepanitiaan, bernegosiasi bisnis.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('E', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('E', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('E', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="survey-card" id="q-card-C">
+                        <div class="survey-card-header">
+                            <div class="survey-icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <h4>Menyusun berkas arsip secara rapi, merekap pengeluaran keuangan bulanan.</h4>
+                        </div>
+                        <div class="rating-options">
+                            <button class="rating-btn" onclick="selectRating('C', 1)">🤮 S.Tidak Suka</button>
+                            <button class="rating-btn" onclick="selectRating('C', 3)">😐 Netral</button>
+                            <button class="rating-btn" onclick="selectRating('C', 5)">😍 S.Suka</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="screen-footer">
+                    <button class="btn-secondary" onclick="changeScreen('screen-grades')"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="btn-primary" onclick="runAnalysis()">Analisis Hasil <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                </div>
+            </div>
+
+            <!-- --- SCREEN 4: Loading --- -->
+            <div class="screen" id="screen-loading">
+                <div class="loading-wrapper">
+                    <div class="loader-brain">
+                        🧠
+                        <div class="loader-glow"></div>
+                    </div>
+                    <h2>Menganalisis Data...</h2>
+                    <p>AI sedang memproses bobot kecocokan.</p>
+                    
+                    <div class="loading-steps">
+                        <div class="loading-step-item" id="loading-step-1">
+                            <i class="fa-regular fa-circle" id="loading-icon-1"></i>
+                            <span>Mengalkulasi data rapot...</span>
+                        </div>
+                        <div class="loading-step-item" id="loading-step-2">
+                            <i class="fa-regular fa-circle" id="loading-icon-2"></i>
+                            <span>Mengevaluasi minat RIASEC...</span>
+                        </div>
+                        <div class="loading-step-item" id="loading-step-3">
+                            <i class="fa-regular fa-circle" id="loading-icon-3"></i>
+                            <span>Membuat visualisasi radar...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- --- SCREEN 5: Results --- -->
+            <div class="screen" id="screen-result">
+                <div class="section-header" style="text-align: center; margin-bottom: 12px;">
+                    <h2>Hasil Rekomendasi</h2>
+                </div>
+
+                <div class="res-scroll-area">
+                    <div class="student-badge-card">
+                        <div class="badge-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+                        <div class="badge-details">
+                            <h4 id="res-student-name">Nama Siswa</h4>
+                            <p id="res-school-name">Sekolah Asal</p>
+                        </div>
+                    </div>
+
+                    <!-- Utama -->
+                    <div class="major-card primary">
+                        <div class="major-card-header">
+                            <span class="card-label">Rekomendasi Utama</span>
+                            <h2 class="major-title" id="primary-title">Informatika</h2>
+                            <span class="match-pill" id="primary-match">95% Match</span>
+                        </div>
+                        <p class="major-description" id="primary-desc"></p>
+                        <div class="career-list-title"><i class="fa-solid fa-briefcase"></i> Prospek Karir:</div>
+                        <ul id="primary-careers" style="padding-left: 10px; margin-bottom: 8px;"></ul>
+                        <div class="advice-box" id="primary-advice"></div>
+                    </div>
+
+                    <!-- Cadangan -->
+                    <div class="major-card secondary">
+                        <div class="major-card-header">
+                            <span class="card-label">Rekomendasi Cadangan</span>
+                            <h2 class="major-title" id="secondary-title">Sistem Informasi</h2>
+                            <span class="match-pill" id="secondary-match">85% Match</span>
+                        </div>
+                        <p class="major-description" id="secondary-desc"></p>
+                        <div class="career-list-title"><i class="fa-solid fa-briefcase"></i> Prospek Karir:</div>
+                        <ul id="secondary-careers" style="padding-left: 10px; margin-bottom: 8px;"></ul>
+                        <div class="advice-box" id="secondary-advice"></div>
+                    </div>
+
+                    <!-- Radar -->
+                    <div class="chart-card">
+                        <h3>Peta RIASEC Minat Anda</h3>
+                        <div class="canvas-container">
+                            <canvas id="radarChart" width="200" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Roadmap -->
+                    <div class="roadmap-card">
+                        <h3>Peta Belajar 4 Tahun</h3>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-year">Tahun 1</div>
+                                <div class="timeline-desc" id="roadmap-y1"></div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-year">Tahun 2</div>
+                                <div class="timeline-desc" id="roadmap-y2"></div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-year">Tahun 3</div>
+                                <div class="timeline-desc" id="roadmap-y3"></div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-year">Tahun 4</div>
+                                <div class="timeline-desc" id="roadmap-y4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-card">
+                    <button class="btn-secondary" onclick="resetSurvey()"><i class="fa-solid fa-rotate-left"></i> Ulang</button>
+                    <button class="btn-accent" onclick="alert('Tekan Ctrl+P atau gunakan menu browser untuk mengunduh versi PDF laporan ini.')"><i class="fa-solid fa-download"></i> Cetak</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            studentName: '',
+            schoolName: '',
+            grades: { logika: 70, bahasa: 70, sains: 70, sosial: 70, seni: 70 },
+            survey: { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 }
+        };
+
+        // Majors weights matching index.html
+        const majors = [
+            {
+                id: "informatics",
+                title: "Teknik Informatika / Ilmu Komputer",
+                desc: "Mempelajari rekayasa perangkat lunak, algoritma, pemrograman, dan AI untuk memecahkan tantangan teknologi.",
+                careers: ["Software Engineer", "Data Scientist", "Cyber Security"],
+                advice: "Pelajari logika matematika, struktur data, dan mulailah coding Python atau JS.",
+                gradesWeight: { logika: 10, sains: 7, bahasa: 4, sosial: 3, seni: 3 },
+                riasecWeight: { R: 7, I: 10, A: 3, S: 3, E: 4, C: 6 }
+            },
+            {
+                id: "is",
+                title: "Sistem Informasi",
+                desc: "Menggabungkan keilmuan komputer dengan aspek bisnis untuk kebutuhan analitik perusahaan.",
+                careers: ["IT Product Manager", "Business Analyst", "Database Admin"],
+                advice: "Latihlah komunikasi tim dan pelajari analisis proses bisnis organisasi.",
+                gradesWeight: { logika: 8, bahasa: 7, sains: 5, sosial: 8, seni: 4 },
+                riasecWeight: { R: 4, I: 8, A: 4, S: 5, E: 8, C: 7 }
+            },
+            {
+                id: "dkv",
+                title: "Desain Komunikasi Visual (DKV)",
+                desc: "Mempelajari seni komunikasi visual melalui ilustrasi, videografi, tipografi, serta branding digital.",
+                careers: ["UI/UX Designer", "Graphic Designer", "Illustrator"],
+                advice: "Buat portofolio karya visual Anda secara rutin di Behance atau Dribbble.",
+                gradesWeight: { logika: 4, bahasa: 6, sains: 3, sosial: 5, seni: 10 },
+                riasecWeight: { R: 6, I: 4, A: 10, S: 4, E: 6, C: 3 }
+            },
+            {
+                id: "management",
+                title: "Manajemen Bisnis / Kewirausahaan",
+                desc: "Mempelajari operasional, pemasaran, keuangan, serta pembentukan strategi memimpin startup.",
+                careers: ["Business Development", "Entrepreneur", "Marketing Executive"],
+                advice: "Asah kepemimpinan lewat kepanitiaan dan latih teknik negosiasi publik.",
+                gradesWeight: { logika: 7, bahasa: 8, sains: 4, sosial: 10, seni: 4 },
+                riasecWeight: { R: 3, I: 5, A: 4, S: 6, E: 10, C: 7 }
+            },
+            {
+                id: "accounting",
+                title: "Akuntansi",
+                desc: "Mempelajari pencatatan keuangan, audit kelayakan, perpajakan, dan analisis anggaran.",
+                careers: ["Auditor Eksternal", "Financial Analyst", "Tax Specialist"],
+                advice: "Latih ketelitian Anda dan kuasai excel tingkat lanjut.",
+                gradesWeight: { logika: 8, bahasa: 6, sains: 4, sosial: 9, seni: 2 },
+                riasecWeight: { R: 3, I: 5, A: 2, S: 4, E: 8, C: 10 }
+            },
+            {
+                id: "comm",
+                title: "Ilmu Komunikasi / Hubungan Internasional",
+                desc: "Mempelajari diplomasi global, negosiasi, public speaking, dan manajemen hubungan publik.",
+                careers: ["Public Relations", "Diplomat / Konsulat", "Journalist"],
+                advice: "Asah bahasa asing (Inggris) secara fasih dan tingkatkan keterampilan menulis.",
+                gradesWeight: { logika: 4, bahasa: 10, sains: 3, sosial: 9, seni: 5 },
+                riasecWeight: { R: 2, I: 6, A: 5, S: 9, E: 9, C: 4 }
+            },
+            {
+                id: "psychology",
+                title: "Psikologi",
+                desc: "Mempelajari perilaku manusia serta interaksi interpersonal dalam lingkup individu maupun instansi.",
+                careers: ["HRD Specialist", "Mental Counselor", "Market Analyst"],
+                advice: "Kembangkan empati serta kemampuan mendengar aktif di masyarakat.",
+                gradesWeight: { logika: 6, bahasa: 8, sains: 7, sosial: 10, seni: 4 },
+                riasecWeight: { R: 2, I: 8, A: 4, S: 10, E: 6, C: 5 }
+            },
+            {
+                id: "medical",
+                title: "Kedokteran & Farmasi",
+                desc: "Mempelajari diagnosis penyakit, teknik medis dasar, dan resep formulasi obat-obatan.",
+                careers: ["Dokter Umum", "Apoteker", "Clinical Researcher"],
+                advice: "Perdalam materi biologi dan kimia serta latih disiplin belajar tinggi.",
+                gradesWeight: { logika: 8, bahasa: 7, sains: 10, sosial: 6, seni: 3 },
+                riasecWeight: { R: 5, I: 10, A: 2, S: 9, E: 4, C: 6 }
+            },
+            {
+                id: "architecture",
+                title: "Teknik Sipil / Arsitektur",
+                desc: "Mempelajari tata letak perancangan struktur bangunan aman, estetis, dan fungsional.",
+                careers: ["Architect", "Civil Engineer", "Project Planner"],
+                advice: "Coba latih gambar perspektif manual atau software 3D CAD dasar.",
+                gradesWeight: { logika: 8, bahasa: 5, sains: 8, sosial: 4, seni: 8 },
+                riasecWeight: { R: 9, I: 8, A: 7, S: 3, E: 5, C: 4 }
+            },
+            {
+                id: "statistics",
+                title: "Statistika / Aktuaria",
+                desc: "Analisis data matematika, probabilitas statistik, dan kalkulasi risiko keuangan asuransi.",
+                careers: ["Data Analyst", "Actuary Analyst", "Quantitative Analyst"],
+                advice: "Tingkatkan kemahiran kalkulus dan kuasai dasar pemodelan data R/Python.",
+                gradesWeight: { logika: 10, bahasa: 5, sains: 7, sosial: 7, seni: 2 },
+                riasecWeight: { R: 4, I: 9, A: 2, S: 4, E: 6, C: 9 }
+            }
+        ];
+
+        // Change Screen
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            const tracker = document.getElementById('nav-tracker');
+            if (screenId === 'screen-grades' || screenId === 'screen-survey' || screenId === 'screen-loading') {
+                tracker.style.display = 'flex';
+                updateTrackerState(screenId);
+            } else {
+                tracker.style.display = 'none';
+            }
+        }
+
+        function updateTrackerState(screenId) {
+            const step1 = document.getElementById('step-nav-1');
+            const step2 = document.getElementById('step-nav-2');
+            const step3 = document.getElementById('step-nav-3');
+            const line1 = document.getElementById('line-nav-1');
+            const line2 = document.getElementById('line-nav-2');
+
+            step1.className = 'step-indicator';
+            step2.className = 'step-indicator';
+            step3.className = 'step-indicator';
+            line1.className = 'step-line';
+            line2.className = 'step-line';
+
+            if (screenId === 'screen-grades') {
+                step1.classList.add('active');
+            } else if (screenId === 'screen-survey') {
+                step1.classList.add('completed');
+                line1.classList.add('active');
+                step2.classList.add('active');
+            } else if (screenId === 'screen-loading') {
+                step1.classList.add('completed');
+                line1.classList.add('active');
+                step2.classList.add('completed');
+                line2.classList.add('active');
+                step3.classList.add('active');
+            }
+        }
+
+        // Grade slider updates
+        function updateSliderValue(subj) {
+            const slider = document.getElementById(`grade-${subj}`);
+            const text = document.getElementById(`val-${subj}`);
+            const badge = document.getElementById(`badge-${subj}`);
+            
+            const value = parseInt(slider.value);
+            text.innerText = value;
+            state.grades[subj] = value;
+
+            if (value >= 90) {
+                badge.innerText = "S.Baik";
+                badge.style.background = "hsl(142, 70%, 93%)";
+                badge.style.color = "var(--success)";
+            } else if (value >= 75) {
+                badge.innerText = "Baik";
+                badge.style.background = "var(--primary-light)";
+                badge.style.color = "var(--primary)";
+            } else if (value >= 60) {
+                badge.innerText = "Cukup";
+                badge.style.background = "var(--accent-light)";
+                badge.style.color = "var(--accent)";
+            } else {
+                badge.innerText = "Kurang";
+                badge.style.background = "hsl(0, 84%, 96%)";
+                badge.style.color = "hsl(0, 84%, 45%)";
+            }
+        }
+
+        // Initialize Sliders Values
+        document.addEventListener("DOMContentLoaded", () => {
+            ['logika', 'bahasa', 'sains', 'sosial', 'seni'].forEach(updateSliderValue);
+        });
+
+        // Validate grades screen
+        function validateGradesAndProceed() {
+            const nameInput = document.getElementById('student-name');
+            const schoolInput = document.getElementById('school-name');
+
+            if (!nameInput.value.trim()) {
+                alert('Nama lengkap wajib diisi.');
+                nameInput.focus();
+                return;
+            }
+            if (!schoolInput.value.trim()) {
+                alert('Nama sekolah wajib diisi.');
+                schoolInput.focus();
+                return;
+            }
+
+            state.studentName = nameInput.value.trim();
+            state.schoolName = schoolInput.value.trim();
+            changeScreen('screen-survey');
+        }
+
+        // Select survey option
+        function selectRating(code, ratingVal) {
+            state.survey[code] = ratingVal;
+            
+            const card = document.getElementById(`q-card-${code}`);
+            card.querySelectorAll('.rating-btn').forEach(btn => {
+                if (btn.innerText.includes(ratingVal === 1 ? 'S.Tidak' : ratingVal === 3 ? 'Netral' : 'S.Suka')) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+            card.style.borderColor = 'var(--success)';
+        }
+
+        // Run analysis
+        function runAnalysis() {
+            const unanswered = Object.keys(state.survey).filter(key => state.survey[key] === 0);
+            if (unanswered.length > 0) {
+                alert('Harap selesaikan kuesioner minat terlebih dahulu.');
+                return;
+            }
+
+            changeScreen('screen-loading');
+
+            setTimeout(() => {
+                const results = calculateRecommendations();
+                displayResults(results);
+                changeScreen('screen-result');
+            }, 2400);
+        }
+
+        // Match algorithm
+        function calculateRecommendations() {
+            const userGrades = state.grades;
+            const userRIASEC = {};
+            for (const key in state.survey) {
+                userRIASEC[key] = ((state.survey[key] - 1) / 4) * 100;
+            }
+
+            const majorScores = majors.map(major => {
+                let gradeScoreSum = 0;
+                let gradeWeightSum = 0;
+                for (const subj in major.gradesWeight) {
+                    gradeScoreSum += userGrades[subj] * major.gradesWeight[subj];
+                    gradeWeightSum += major.gradesWeight[subj];
+                }
+                const gradeScoreNormalized = gradeScoreSum / gradeWeightSum;
+
+                let interestScoreSum = 0;
+                let interestWeightSum = 0;
+                for (const code in major.riasecWeight) {
+                    interestScoreSum += userRIASEC[code] * major.riasecWeight[code];
+                    interestWeightSum += major.riasecWeight[code];
+                }
+                const interestScoreNormalized = interestScoreSum / interestWeightSum;
+
+                const finalMatchScore = (gradeScoreNormalized * 0.4) + (interestScoreNormalized * 0.6);
+                
+                return {
+                    ...major,
+                    score: Math.min(Math.round(finalMatchScore), 99)
+                };
+            });
+
+            majorScores.sort((a, b) => b.score - a.score);
+            
+            return {
+                primary: majorScores[0],
+                secondary: majorScores[1]
+            };
+        }
+
+        // Display results
+        function displayResults(results) {
+            document.getElementById('res-student-name').innerText = state.studentName;
+            document.getElementById('res-school-name').innerText = `Asal: ${state.schoolName}`;
+
+            // Primary
+            document.getElementById('primary-title').innerText = results.primary.title;
+            document.getElementById('primary-match').innerText = `${results.primary.score}% Match`;
+            document.getElementById('primary-desc').innerText = results.primary.desc;
+            document.getElementById('primary-advice').innerText = results.primary.advice;
+            
+            let primaryCareersHtml = '';
+            results.primary.careers.forEach(career => {
+                primaryCareersHtml += `<li class="career-item"><i class="fa-solid fa-check text-muted"></i> ${career}</li>`;
+            });
+            document.getElementById('primary-careers').innerHTML = primaryCareersHtml;
+
+            // Secondary
+            document.getElementById('secondary-title').innerText = results.secondary.title;
+            document.getElementById('secondary-match').innerText = `${results.secondary.score}% Match`;
+            document.getElementById('secondary-desc').innerText = results.secondary.desc;
+            document.getElementById('secondary-advice').innerText = results.secondary.advice;
+
+            let secondaryCareersHtml = '';
+            results.secondary.careers.forEach(career => {
+                secondaryCareersHtml += `<li class="career-item"><i class="fa-solid fa-check text-muted"></i> ${career}</li>`;
+            });
+            document.getElementById('secondary-careers').innerHTML = secondaryCareersHtml;
+
+            // Timeline
+            const majorKeyword = results.primary.title.split('/')[0].trim();
+            document.getElementById('roadmap-y1').innerText = `Pelajari pondasi dasar ilmu ${majorKeyword} secara giat.`;
+            document.getElementById('roadmap-y2').innerText = `Asah portofolio ${majorKeyword} dengan membuat karya-karya riil.`;
+            document.getElementById('roadmap-y3').innerText = `Magang di perusahaan teknologi/bidang yang menerapkan ilmu ${majorKeyword}.`;
+            document.getElementById('roadmap-y4').innerText = `Skripsi bertema solusi masalah ${majorKeyword} di kehidupan nyata.`;
+
+            // Draw Radar Chart
+            drawRadarChart();
+        }
+
+        // Canvas drawing
+        function drawRadarChart() {
+            const canvas = document.getElementById('radarChart');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = 60;
+            
+            const labels = ['R', 'I', 'A', 'S', 'E', 'C'];
+            const dataValues = [
+                state.survey.R,
+                state.survey.I,
+                state.survey.A,
+                state.survey.S,
+                state.survey.E,
+                state.survey.C
+            ].map(val => (val / 5) * radius);
+
+            const numAxes = labels.length;
+            const angleStep = (Math.PI * 2) / numAxes;
+
+            // Circular grids
+            const gridLevels = 5;
+            ctx.strokeStyle = '#e2e8f0';
+            for (let level = 1; level <= gridLevels; level++) {
+                const r = (radius / gridLevels) * level;
+                ctx.beginPath();
+                for (let i = 0; i < numAxes; i++) {
+                    const angle = i * angleStep - Math.PI / 2;
+                    const x = cx + r * Math.cos(angle);
+                    const y = cy + r * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            // Axes & labels
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 8px Plus Jakarta Sans';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < numAxes; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const xLine = cx + radius * Math.cos(angle);
+                const yLine = cy + radius * Math.sin(angle);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(xLine, yLine);
+                ctx.stroke();
+
+                const xLabel = cx + (radius + 10) * Math.cos(angle);
+                const yLabel = cy + (radius + 10) * Math.sin(angle);
+                ctx.fillText(labels[i], xLabel, yLabel);
+            }
+
+            // Draw Area
+            ctx.strokeStyle = 'rgba(90, 79, 207, 0.8)';
+            ctx.fillStyle = 'rgba(90, 79, 207, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            
+            for (let i = 0; i < numAxes; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const r = Math.max(dataValues[i], 5);
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Reset survey
+        function resetSurvey() {
+            document.getElementById('student-name').value = '';
+            document.getElementById('school-name').value = '';
+            
+            state.studentName = '';
+            state.schoolName = '';
+            state.grades = { logika: 70, bahasa: 70, sains: 70, sosial: 70, seni: 70 };
+            state.survey = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+            ['logika', 'bahasa', 'sains', 'sosial', 'seni'].forEach(subj => {
+                document.getElementById(`grade-${subj}`).value = 70;
+                updateSliderValue(subj);
+            });
+
+            document.querySelectorAll('.survey-card').forEach(card => {
+                card.style.borderColor = 'var(--border-color)';
+                card.querySelectorAll('.rating-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+            });
+
+            changeScreen('screen-welcome');
+        }
+    </script>
+</body>
+</html>
